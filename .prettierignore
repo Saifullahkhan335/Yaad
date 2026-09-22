@@ -4,3 +4,5 @@ dist
 ios
 android
 package-lock.json
+.env
+.env.example

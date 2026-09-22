@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "Yaad",
+  "NSMicrophoneUsageDescription": "Yaad uses the microphone so you can speak a reminder instead of typing it.",
+  "NSSpeechRecognitionUsageDescription": "Yaad turns what you say into a reminder, in English or Urdu.",
+  "NSPhotoLibraryUsageDescription": "Attach a photo to a reminder or note.",
+  "NSCameraUsageDescription": "Take a photo to attach to a reminder or note."
+}

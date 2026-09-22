@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "یاد",
+  "NSMicrophoneUsageDescription": "یاد مائیک استعمال کرتا ہے تاکہ آپ لکھنے کے بجائے بول کر یاد دہانی رکھ سکیں۔",
+  "NSSpeechRecognitionUsageDescription": "آپ جو کہتے ہیں، یاد اسے انگریزی یا اردو میں یاد دہانی بنا دیتا ہے۔",
+  "NSPhotoLibraryUsageDescription": "یاد دہانی یا نوٹ کے ساتھ تصویر منسلک کریں۔",
+  "NSCameraUsageDescription": "یاد دہانی یا نوٹ کے لیے تصویر لیں۔"
+}

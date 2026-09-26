@@ -183,6 +183,12 @@ export const ur: Translation<Dict> = {
       'ایکسپو گو میں تقریر کی شناخت شامل نہیں۔ یاد آپ کی آواز محفوظ کر لے گا اور آپ متن لکھ سکتے ہیں۔',
     recording: 'ریکارڈنگ',
     discard: 'ضائع کریں',
+    preparingVoice: 'آواز کی سہولت تیار ہو رہی ہے…',
+    livePreview: 'جو میں سن رہا ہوں',
+    livePreviewEmpty: 'آپ کے الفاظ بولتے ہی یہاں نظر آئیں گے۔',
+    sttBrowserTitle: 'اس براؤزر میں آواز دستیاب نہیں',
+    sttBrowserBody:
+      'یہ براؤزر آواز کو متن میں نہیں بدل سکتا۔ یہاں لکھ دیں، یا بولنے کے لیے یاد کو کروم یا سفاری میں کھولیں۔',
   },
   review: {
     title: 'کیا یہ درست ہے؟',
@@ -455,6 +461,19 @@ export const ur: Translation<Dict> = {
     conflictBody: 'جو نسخہ رکھنا ہے وہ چنیں۔ دوسرا سرگرمی میں محفوظ رہے گا۔',
     conflictKeepLocal: 'اسی فون والا رکھیں',
     conflictKeepRemote: 'دوسرا رکھیں',
+  },
+  picker: {
+    date: 'تاریخ',
+    time: 'وقت',
+    hour: 'گھنٹہ',
+    minute: 'منٹ',
+    am: 'صبح',
+    pm: 'شام',
+    prevMonth: 'پچھلا مہینہ',
+    nextMonth: 'اگلا مہینہ',
+    minusMinute: 'ایک منٹ پہلے',
+    plusMinute: 'ایک منٹ بعد',
+    inPast: 'یہ وقت گزر چکا ہے — یاد دہانی نہیں بجے گی۔',
   },
   time: {
     at: '{time} بجے',

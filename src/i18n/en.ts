@@ -178,6 +178,12 @@ export const en = {
       'Speech recognition is not bundled in Expo Go. Yaad will record your voice and you can type the text.',
     recording: 'Recording',
     discard: 'Discard',
+    preparingVoice: 'Getting voice input ready…',
+    livePreview: 'WHAT I HEAR',
+    livePreviewEmpty: 'Your words will appear here as you speak.',
+    sttBrowserTitle: 'Voice is not available in this browser',
+    sttBrowserBody:
+      'This browser cannot turn speech into text. Type it here, or open Yaad in Chrome or Safari to speak.',
   },
   review: {
     title: 'Does this look right?',
@@ -451,6 +457,19 @@ export const en = {
     conflictBody: 'Pick the version you want to keep. The other stays in history.',
     conflictKeepLocal: 'Keep this device',
     conflictKeepRemote: 'Keep the other one',
+  },
+  picker: {
+    date: 'Date',
+    time: 'Time',
+    hour: 'HOUR',
+    minute: 'MINUTE',
+    am: 'AM',
+    pm: 'PM',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    minusMinute: 'One minute earlier',
+    plusMinute: 'One minute later',
+    inPast: 'This time has already passed — the reminder will not ring.',
   },
   time: {
     at: 'at {time}',

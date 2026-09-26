@@ -194,9 +194,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       const { reminders, settings } = await reload();
       if (cancelled) return;
-      await registerCategories(settings.uiLanguage);
-      await rollOverdueReminders(reminders, settings);
-      await rescheduleAll(await remindersRepo.listReminders(), settings);
+      try {
+        await registerCategories(settings.uiLanguage);
+        await rollOverdueReminders(reminders, settings);
+        await rescheduleAll(await remindersRepo.listReminders(), settings);
+      } catch {
+        // The app is usable by this point; catching up on schedules is the
+        // part that is allowed to fail.
+      }
       if (!cancelled) await refreshReminders();
     })();
     return () => {

@@ -21,7 +21,17 @@ export type ReminderNotificationData = {
   followUpIndex?: number;
 };
 
+/**
+ * Notifications are a best-effort side effect, never a precondition.
+ *
+ * On web most of this module is unavailable, and on any platform a scheduling
+ * failure must not stop a reminder from being saved. Losing a buzz is
+ * recoverable; losing the reminder is not.
+ */
+const supported = Platform.OS === 'ios' || Platform.OS === 'android';
+
 export function configureNotificationHandler() {
+  if (!supported) return;
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldPlaySound: true,
@@ -37,6 +47,7 @@ export function configureNotificationHandler() {
  * UI language changes so the buttons match the rest of the app.
  */
 export async function registerCategories(language: UiLanguage) {
+  if (!supported) return;
   const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
 
   await Notifications.setNotificationCategoryAsync(
@@ -82,11 +93,13 @@ export async function registerCategories(language: UiLanguage) {
 }
 
 export async function getPermissionStatus(): Promise<Notifications.PermissionStatus> {
+  if (!supported) return 'undetermined' as Notifications.PermissionStatus;
   const { status } = await Notifications.getPermissionsAsync();
   return status;
 }
 
 export async function requestPermission(): Promise<boolean> {
+  if (!supported) return false;
   const { status } = await Notifications.requestPermissionsAsync({
     ios: { allowAlert: true, allowBadge: true, allowSound: true },
   });
@@ -126,6 +139,7 @@ async function rememberIds(reminderId: string, ids: string[]) {
 }
 
 export async function cancelForReminder(reminderId: string): Promise<void> {
+  if (!supported) return;
   const ids = await readKv<string[]>(notificationIdsKey(reminderId), []);
   await Promise.all(
     ids.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined)),
@@ -155,6 +169,7 @@ export async function scheduleForReminder(
   reminder: Reminder,
   settings: Settings,
 ): Promise<string[]> {
+  if (!supported) return [];
   await cancelForReminder(reminder.id);
 
   if (reminder.status === 'completed' || reminder.status === 'archived' || reminder.deletedAt) {
@@ -230,7 +245,7 @@ export async function rescheduleAll(reminders: Reminder[], settings: Settings): 
  * notices several reminders came due while it was closed.
  */
 export async function presentPileUpSummary(count: number, language: UiLanguage): Promise<void> {
-  if (count < 3) return;
+  if (!supported || count < 3) return;
   await Notifications.scheduleNotificationAsync({
     content: {
       title: translate(language, 'notifications.groupTitle', { count }),

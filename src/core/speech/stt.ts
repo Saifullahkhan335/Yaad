@@ -1,4 +1,7 @@
-import type { LanguageTag } from '@/core/models/types';
+import { recognizerLocale, type SttEvent, type StartOptions } from './stt-common';
+
+export { recognizerLocale } from './stt-common';
+export type { SttEvent, StartOptions } from './stt-common';
 
 /**
  * Speech-to-text, loaded lazily on purpose.
@@ -83,36 +86,6 @@ export async function getSpeechPermissionStatus(): Promise<'granted' | 'denied' 
     return 'undetermined';
   }
 }
-
-/** BCP-47 tags the recognizer understands, per input language. */
-export function recognizerLocale(language: LanguageTag | 'auto'): string {
-  switch (language) {
-    case 'ur':
-    case 'roman':
-    case 'mixed':
-      return 'ur-PK';
-    case 'en':
-      return 'en-US';
-    default:
-      return 'ur-PK';
-  }
-}
-
-export type SttEvent =
-  | { type: 'start' }
-  | { type: 'result'; transcript: string; isFinal: boolean }
-  | { type: 'volume'; value: number }
-  | { type: 'end' }
-  | { type: 'nomatch' }
-  | { type: 'error'; code: string; message: string };
-
-export type StartOptions = {
-  language: LanguageTag | 'auto';
-  /** Keep the audio file so it can be attached, or transcribed later. */
-  persistAudio?: boolean;
-  /** Force the on-device recognizer, for the privacy setting. */
-  onDeviceOnly?: boolean;
-};
 
 export function startListening(options: StartOptions): boolean {
   const module = nativeModule();

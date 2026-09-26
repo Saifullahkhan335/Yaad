@@ -40,13 +40,15 @@ import { useI18n } from '@/i18n';
 
 type Phase =
   | 'starting'
+  | 'preparing'
   | 'listening'
   | 'processing'
   | 'typing'
   | 'no-speech'
   | 'mic-denied'
   | 'stt-unavailable'
-  | 'stt-failed';
+  | 'stt-failed'
+  | 'stt-browser';
 
 export default function CaptureScreen() {
   const { t, direction } = useI18n();
@@ -136,16 +138,30 @@ export default function CaptureScreen() {
     [recorder, recorderState, settings, intent, forcedLanguage],
   );
 
-  /* Recognizer events. */
+  /*
+   * Recognizer events. Subscribed once for the life of the screen; the latest
+   * transcript and `finish` are read through refs, so a new result does not
+   * tear down and re-add the listeners mid-session.
+   */
+  const transcriptRef = useRef('');
+  const finishRef = useRef(finish);
+  useEffect(() => {
+    finishRef.current = finish;
+  }, [finish]);
+
   useEffect(() => {
     const unsubscribe = subscribe((event) => {
       switch (event.type) {
         case 'start':
           setPhase('listening');
           break;
+        case 'preparing':
+          setPhase('preparing');
+          break;
         case 'result':
+          transcriptRef.current = event.transcript;
           setTranscript(event.transcript);
-          if (event.isFinal && event.transcript.trim()) void finish(event.transcript);
+          if (event.isFinal && event.transcript.trim()) void finishRef.current(event.transcript);
           break;
         case 'volume':
           // The recognizer reports roughly -2..10; normalise to 0..1.
@@ -156,21 +172,24 @@ export default function CaptureScreen() {
           break;
         case 'error':
           if (finished.current) break;
-          setPhase(event.code === 'not-allowed' ? 'mic-denied' : 'stt-failed');
+          if (event.code === 'not-allowed') setPhase('mic-denied');
+          else if (event.code === 'browser-unsupported') setPhase('stt-browser');
+          else setPhase('stt-failed');
           break;
-        case 'end':
+        case 'end': {
           setLevel(0);
-          if (!finished.current) {
-            setPhase((current) =>
-              current === 'listening' ? (transcript.trim() ? 'processing' : 'no-speech') : current,
-            );
-            if (transcript.trim()) void finish(transcript);
-          }
+          if (finished.current) break;
+          const heard = transcriptRef.current.trim();
+          setPhase((current) =>
+            current === 'listening' ? (heard ? 'processing' : 'no-speech') : current,
+          );
+          if (heard) void finishRef.current(heard);
           break;
+        }
       }
     });
     return unsubscribe;
-  }, [finish, transcript]);
+  }, []);
 
   /* Start as soon as the screen opens — time-to-capture is the whole point. */
   useEffect(() => {
@@ -226,8 +245,12 @@ export default function CaptureScreen() {
     });
   }, [recorder, recorderState, actions, intent, phase]);
 
-  const listening = phase === 'listening' || phase === 'starting';
-  const showTextInput = phase === 'typing' || phase === 'stt-unavailable' || phase === 'mic-denied';
+  const listening = phase === 'listening' || phase === 'starting' || phase === 'preparing';
+  const showTextInput =
+    phase === 'typing' ||
+    phase === 'stt-unavailable' ||
+    phase === 'mic-denied' ||
+    phase === 'stt-browser';
 
   const inputStyle = {
     borderWidth: 1,
@@ -304,6 +327,15 @@ export default function CaptureScreen() {
           />
         ) : null}
 
+        {phase === 'stt-browser' ? (
+          <Banner
+            tone="warning"
+            icon="microphone-off"
+            title={t('capture.sttBrowserTitle')}
+            body={t('capture.sttBrowserBody')}
+          />
+        ) : null}
+
         {phase === 'no-speech' ? (
           <Banner
             tone="info"
@@ -316,18 +348,52 @@ export default function CaptureScreen() {
         <View style={{ flex: 1, justifyContent: 'center', gap: space.xl }}>
           {!showTextInput ? <Waveform level={level} active={phase === 'listening'} /> : null}
 
-          {transcript ? (
-            <Text variant="title" display center>
-              {transcript}
-            </Text>
-          ) : !showTextInput ? (
+          {!showTextInput ? (
             <View style={{ gap: space.sm }}>
               <Text variant="body" color="textSecondary" center>
-                {phase === 'processing' ? t('capture.processing') : t('capture.listening')}
+                {phase === 'processing'
+                  ? t('capture.processing')
+                  : phase === 'preparing'
+                    ? t('capture.preparingVoice')
+                    : t('capture.listening')}
               </Text>
-              <Text variant="caption" color="textTertiary" center>
-                {settings.inputLanguages.includes('en') ? t('capture.hint') : t('capture.hintUrdu')}
+              {!transcript ? (
+                <Text variant="caption" color="textTertiary" center>
+                  {settings.inputLanguages.includes('en')
+                    ? t('capture.hint')
+                    : t('capture.hintUrdu')}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+
+          {/* Live preview: the words appear as they are recognised, so the
+              speaker can see they are being heard correctly. */}
+          {!showTextInput && phase !== 'stt-failed' ? (
+            <View
+              accessibilityLiveRegion="polite"
+              style={{
+                gap: space.xs,
+                padding: space.lg,
+                minHeight: 112,
+                borderRadius: radius.lg,
+                borderWidth: 1,
+                borderColor: transcript ? colors.accent : colors.border,
+                backgroundColor: colors.surface,
+              }}
+            >
+              <Text variant="micro" color="textTertiary">
+                {t('capture.livePreview')}
               </Text>
+              {transcript ? (
+                <Text variant="title" display>
+                  {transcript}
+                </Text>
+              ) : (
+                <Text variant="body" color="textTertiary">
+                  {t('capture.livePreviewEmpty')}
+                </Text>
+              )}
             </View>
           ) : null}
 
@@ -366,6 +432,7 @@ export default function CaptureScreen() {
                     if (transcript.trim()) void finish(transcript);
                     else stopListening();
                   } else {
+                    transcriptRef.current = '';
                     setTranscript('');
                     setPhase('starting');
                     beginListening();

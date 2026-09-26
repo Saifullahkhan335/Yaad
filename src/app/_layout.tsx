@@ -27,6 +27,13 @@ import '@/global.css';
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 configureNotificationHandler();
 
+/**
+ * Keeps the tabs underneath any screen opened directly — a notification tap, a
+ * deep link, or a browser refresh on `/reminder/…` — so Back always has
+ * somewhere to go instead of failing with an unhandled GO_BACK.
+ */
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     NotoNastaliqUrdu_400Regular,
